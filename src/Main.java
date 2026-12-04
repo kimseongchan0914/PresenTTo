@@ -5,95 +5,71 @@ import java.awt.event.*;
 /**
  * 프로그램 창과 버튼 처리
  *
- * [상속] JFrame을 상속해서 창이 됩니다.
- * [인터페이스] ActionListener를 구현(implements)해서 버튼 클릭을 처리합니다.
+ * [인터페이스] ActionListener를 구현해서 버튼 클릭을 처리합니다.
  * [다형성] Plant 변수 하나로 선인장 / 몬스테라 / 해바라기를 똑같이 다룹니다.
  */
 public class Main extends JFrame implements ActionListener {
 
-    private Plant plant;   // 어떤 식물이든 담을 수 있음 (다형성)
+    private Plant plant;   // 어떤 식물이든 담을 수 있음
     private PlantView view = new PlantView();
-    private RoundButton waterButton = new RoundButton("물 주기", new Color(66, 165, 245));
-    private RoundButton sunButton = new RoundButton("햇빛 쬐기", new Color(255, 167, 38));
-    private RoundButton feedButton = new RoundButton("영양제", new Color(102, 187, 106));
-    private RoundButton dayButton = new RoundButton("하루 보내기", new Color(141, 110, 99));
+    private JPanel buttons = new JPanel();
 
     public Main() {
         setTitle("우리집 반려식물");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
 
-        // 버튼을 누르면 이 클래스의 actionPerformed()가 실행되게 연결
-        waterButton.addActionListener(this);
-        sunButton.addActionListener(this);
-        feedButton.addActionListener(this);
-        dayButton.addActionListener(this);
-
-        JPanel buttons = new JPanel();
         buttons.setBackground(new Color(255, 248, 231));
-        buttons.add(waterButton);
-        buttons.add(sunButton);
-        buttons.add(feedButton);
-        buttons.add(dayButton);
+        addButton("물 주기", new Color(66, 165, 245));
+        addButton("햇빛 쬐기", new Color(255, 167, 38));
+        addButton("영양제", new Color(102, 187, 106));
+        addButton("하루 보내기", new Color(141, 110, 99));
 
         add(view, BorderLayout.CENTER);
         add(buttons, BorderLayout.SOUTH);
         pack();
-        setLocationRelativeTo(null);   // 화면 가운데에
+        setLocationRelativeTo(null);
         setVisible(true);
-    }
 
-    // 시작: 저장된 식물이 있으면 이어서 키울지 묻기
-    public void start() {
+        // 저장된 식물이 있으면 이어서 키울지 묻기
         plant = SaveManager.load();
-        if (plant != null) {
-            int answer = JOptionPane.showConfirmDialog(this, plant.getName() + "을(를) 이어서 키울까요?");
-            if (answer != JOptionPane.YES_OPTION) {
-                plant = null;
-            }
-        }
-        if (plant == null) {
+        if (plant == null || JOptionPane.showConfirmDialog(this,
+                plant.getName() + "을(를) 이어서 키울까요?") != JOptionPane.YES_OPTION) {
             newPlant();
         }
         view.setPlant(plant);
     }
 
+    private void addButton(String text, Color color) {
+        RoundButton button = new RoundButton(text, color);
+        button.addActionListener(this);   // 누르면 actionPerformed() 실행
+        buttons.add(button);
+    }
+
     // 새 식물 고르고 이름 짓기
     private void newPlant() {
         String[] kinds = {"선인장", "몬스테라", "해바라기"};
-        // 버튼 3개짜리 선택 창: 누른 버튼의 번호(0, 1, 2)가 돌아옴
+        // 버튼 3개짜리 창: 누른 버튼 번호(0, 1, 2)가 돌아옴 (창을 닫으면 -1)
         int choice = JOptionPane.showOptionDialog(this, "어떤 식물을 키울까요?", "식물 고르기",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, kinds, kinds[0]);
         String name = JOptionPane.showInputDialog(this, "이름을 지어 주세요");
         if (name == null || name.isEmpty()) {
             name = "초록이";
         }
-
-        if (choice == 1) {
-            plant = new Monstera(name);
-        } else if (choice == 2) {
-            plant = new Sunflower(name);
-        } else {
-            plant = new Cactus(name);
-        }
+        plant = Plant.make(kinds[Math.max(choice, 0)], name);
         view.setPlant(plant);
     }
 
-    // 버튼을 누르면 실행됨
     @Override
     public void actionPerformed(ActionEvent e) {
         int oldStage = plant.getStage();
+        String command = e.getActionCommand();   // 누른 버튼의 글자
 
-        // 다형성: 어떤 식물이든 똑같이 plant.water() 처럼 부름
-        if (e.getSource() == waterButton) {
-            plant.water();
-        } else if (e.getSource() == sunButton) {
-            plant.sunbathe();
-        } else if (e.getSource() == feedButton) {
-            plant.feed();
-        } else if (e.getSource() == dayButton) {
-            plant.nextDay();
-        }
+        // 다형성: 어떤 식물이든 똑같이 plant.water()처럼 부름
+        if (command.equals("물 주기")) plant.water();
+        if (command.equals("햇빛 쬐기")) plant.sunbathe();
+        if (command.equals("영양제")) plant.feed();
+        if (command.equals("하루 보내기")) plant.nextDay();
         view.repaint();
 
         if (plant.getHealth() == 0) {
@@ -108,7 +84,6 @@ public class Main extends JFrame implements ActionListener {
     }
 
     public static void main(String[] args) {
-        Main main = new Main();
-        main.start();
+        new Main();
     }
 }

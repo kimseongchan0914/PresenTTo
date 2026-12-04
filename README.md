@@ -61,28 +61,28 @@ java -cp out Main
 └──────────────────────────────────────┘
 ```
 
-## 파일 구성 (8개, 647줄)
+## 파일 구성 (8개, 523줄)
 | 파일 | 줄 수 | 역할 |
 |------|------|------|
-| `Main.java` | 114 | 창과 버튼 처리, 시작할 때 식물 고르기 / 이어서 키우기 |
-| `Plant.java` | 91 | 모든 식물의 추상 부모 클래스 (상태 값, 하루 보내기, 성장 단계) |
-| `Cactus.java` | 80 | 선인장 |
-| `Monstera.java` | 91 | 몬스테라 |
-| `Sunflower.java` | 81 | 해바라기 |
+| `Main.java` | 89 | 창과 버튼 처리, 시작할 때 식물 고르기 / 이어서 키우기 |
+| `Plant.java` | 66 | 모든 식물의 추상 부모 클래스 (상태 값, 하루 보내기, 성장 단계, 종류 이름으로 식물 만들기) |
+| `Cactus.java` | 65 | 선인장 |
+| `Monstera.java` | 74 | 몬스테라 |
+| `Sunflower.java` | 63 | 해바라기 |
 | `PlantView.java` | 100 | 제목 띠, 카드, 말풍선, 화분, 게이지를 그리는 패널 |
-| `RoundButton.java` | 35 | 둥근 버튼 |
-| `SaveManager.java` | 55 | `plant.txt` 저장 / 불러오기 |
+| `RoundButton.java` | 26 | 둥근 버튼 |
+| `SaveManager.java` | 40 | `plant.txt` 저장 / 불러오기 |
 
 ## 객체 지향 포인트
 | 개념 | 어디에 있나 |
 |------|------|
-| **캡슐화** | `Plant`의 변수(이름, 수분, 햇빛, 건강, 날짜, 건강한 날)가 모두 `private`입니다. getter / setter로만 접근하고, setter 안의 `limit()`가 값이 0~100을 벗어나지 않게 막습니다. |
+| **캡슐화** | `Plant`의 변수(이름, 수분, 햇빛, 건강, 날짜, 건강한 날)가 모두 `private`입니다. getter / setter로만 접근하고, setter 안의 `Math.max` / `Math.min`이 값이 0~100을 벗어나지 않게 막습니다. |
 | **상속** | `Cactus`, `Monstera`, `Sunflower`가 `extends Plant`입니다. 화면 쪽은 `Main extends JFrame`, `PlantView extends JPanel`, `RoundButton extends JButton`입니다. |
 | **추상 클래스** | `abstract class Plant`의 `getKind()`, `getSpeech()`, `draw()`는 추상 메소드라서 자식 클래스가 반드시 만듭니다. |
 | **오버라이딩** | 각 식물이 `nextDay()`를 바꾸고, 마지막에 `super.nextDay()`로 부모의 날짜 +1을 부릅니다. `water()`, `sunbathe()`도 성격에 맞게 바꿉니다. 오버라이딩한 메소드에는 모두 `@Override`가 붙어 있습니다. |
 | **다형성** | `Main`의 `private Plant plant;` 변수 하나로 어떤 식물이든 `plant.water()`, `plant.nextDay()`처럼 똑같이 부릅니다. `PlantView`도 `plant.draw()` 한 줄로 종류에 맞는 그림을 그립니다. |
-| **인터페이스** | `Main implements ActionListener`이고, 버튼 4개의 클릭을 `actionPerformed()`에서 처리합니다. |
-| **파일 입출력 / 예외 처리** | `SaveManager`가 `PrintWriter`로 쓰고 `BufferedReader`로 읽습니다. 파일이 없거나 내용이 깨졌을 때 try-catch로 잡아서 새로 시작합니다. |
+| **인터페이스** | `Main implements ActionListener`이고, 버튼 4개의 클릭을 `actionPerformed()` 하나에서 버튼 글자(`getActionCommand()`)로 나눠 처리합니다. |
+| **파일 입출력 / 예외 처리** | `SaveManager`가 `PrintWriter`로 쓰고 `Scanner`로 읽습니다. 파일이 없거나 내용이 깨졌을 때 try-catch로 잡아서 새로 시작합니다. |
 
 ## 저장 파일 (plant.txt)
 한 줄에 값 하나씩, 아래 순서로 저장합니다. 프로그램을 실행한 폴더에 만들어집니다.
