@@ -1,0 +1,56 @@
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * 자습 시간 기록: 전체 시간, 조용했던 시간, 시끄러웠던 횟수
+ *
+ * [캡슐화] 값은 private이고 update()로만 바뀝니다.
+ */
+public class StudyTime {
+
+    private int level = 0;          // 지금 소음 크기
+    private Mood mood = Mood.CALM;  // 지금 상태
+    private int ticks = 0;          // 전체 시간 (0.1초 단위)
+    private int quietTicks = 0;     // 조용했던 시간 (0.1초 단위)
+    private int loudCount = 0;      // 빨간불이 켜진 횟수
+
+    // 0.1초마다 불림
+    public void update(int level) {
+        Mood newMood = Mood.of(level);
+        if (newMood == Mood.ANGRY && mood != Mood.ANGRY) {
+            loudCount++;   // 빨간불로 막 바뀐 순간만 셈
+        }
+        this.level = level;
+        this.mood = newMood;
+        ticks++;
+        if (mood == Mood.CALM) {
+            quietTicks++;
+        }
+    }
+
+    public void reset() {
+        level = 0;
+        mood = Mood.CALM;
+        ticks = 0;
+        quietTicks = 0;
+        loudCount = 0;
+    }
+
+    public int getLevel() { return level; }
+    public Mood getMood() { return mood; }
+    public int getLoudCount() { return loudCount; }
+    public String getTotalTime() { return toText(ticks); }
+    public String getQuietTime() { return toText(quietTicks); }
+
+    // 0.1초 단위 숫자를 "3분 20초"로
+    private String toText(int ticks) {
+        int seconds = ticks / 10;
+        return seconds / 60 + "분 " + seconds % 60 + "초";
+    }
+
+    // 기록 파일에 쓸 한 줄
+    public String toRecord() {
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        return now + "  자습 " + getTotalTime() + " / 조용 " + getQuietTime() + " / 시끄러움 " + loudCount + "번";
+    }
+}
