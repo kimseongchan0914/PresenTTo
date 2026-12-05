@@ -46,6 +46,7 @@ public class StudyTime implements Recordable {
     public int getLoudCount() { return loudCount; }
     public String getTotalTime() { return toText(ticks); }
     public String getQuietTime() { return toText(quietTicks); }
+    public boolean isEmpty() { return ticks < 10; }   // 1초도 안 됨
 
     // 0.1초 단위 숫자를 "3분 20초"로
     private String toText(int ticks) {
