@@ -2,7 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * 신호등, 얼굴, 말풍선, 소음 게이지를 그리는 패널
+ * 신호등, 얼굴, 말풍선, 소음 게이지, 기록을 그리는 패널
  *
  * [상속] JPanel을 상속하고 paintComponent()를 오버라이딩해서 직접 그립니다.
  * [다형성] mood.draw()를 부르면 상태에 맞는 얼굴이 그려집니다.
@@ -11,7 +11,6 @@ public class NoiseView extends JPanel {
 
     private StudyTime study;
     private NoiseMeter meter;
-    private Color[] lightColors = {new Color(239, 83, 80), new Color(255, 193, 7), new Color(102, 187, 106)};
     private Color textColor = new Color(90, 80, 70);
 
     public NoiseView(StudyTime study, NoiseMeter meter) {
@@ -26,58 +25,54 @@ public class NoiseView extends JPanel {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0;
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
         Mood mood = study.getMood();
         int level = study.getLevel();
-        if (!meter.isRunning()) {   // 멈춰 있을 때는 마지막 화난 얼굴 대신 기본 얼굴, 게이지 0
+        String speech = mood.getSpeech();
+        if (!meter.isRunning()) {   // 멈춰 있으면 기본 얼굴, 게이지 0
             mood = Mood.CALM;
             level = 0;
+            speech = "시작 버튼을 눌러 주세요";
         }
 
-        // 1. 제목 띠: 지금 상태 색으로 바뀜
-        g.setPaint(new GradientPaint(0, 0, mood.getColor().darker(), 540, 0, mood.getColor()));
+        // 1. 제목 띠: 지금 상태 색 (흰 글자가 잘 보이게 조금 어둡게)
+        g.setColor(mood.getColor().darker());
         g.fillRect(0, 0, 540, 76);
         g.setColor(Color.WHITE);
         g.setFont(font(26));
         g.drawString("교실 소음 신호등", 26, 48);
         g.setFont(font(15));
-        if (!meter.isRunning()) {
-            g.drawString("대기 중", 450, 46);
-        } else if (System.currentTimeMillis() / 500 % 2 == 0) {   // 0.5초마다 깜빡임
+        if (meter.isRunning()) {
             g.drawString("● 측정 중", 430, 46);
+        } else {
+            g.drawString("대기 중", 450, 46);
         }
 
-        // 2. 위쪽 카드
-        drawCard(g, 20, 92, 500, 396);
+        // 2. 흰 카드 두 장
+        g.setColor(Color.WHITE);
+        g.fillRoundRect(20, 92, 500, 396, 28, 28);
+        g.fillRoundRect(20, 502, 500, 124, 28, 28);
 
-        // 3. 신호등: 지금 상태의 불만 켜고 빛이 번지게
+        // 3. 신호등: 지금 상태의 불만 켬 (0 빨강, 1 노랑, 2 초록)
         g.setColor(new Color(55, 55, 60));
         g.fillRoundRect(50, 130, 110, 320, 50, 50);
         for (int i = 0; i < 3; i++) {
-            int y = 145 + i * 100;
             if (meter.isRunning() && i == mood.getLight()) {
-                Color c = lightColors[i];
-                g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 70));   // 반투명 빛
-                g.fillOval(55, y - 10, 100, 100);
-                g.setColor(c);
+                g.setColor(mood.getColor());
             } else {
                 g.setColor(new Color(90, 90, 95));
             }
-            g.fillOval(65, y, 80, 80);
+            g.fillOval(65, 145 + i * 100, 80, 80);
         }
 
-        // 4. 말풍선 (꼬리가 얼굴을 가리킴)
-        String speech = mood.getSpeech();
-        if (!meter.isRunning()) {
-            speech = "시작 버튼을 눌러 주세요";
-        }
+        // 4. 말풍선
         g.setColor(new Color(243, 240, 235));
         g.fillRoundRect(200, 116, 300, 50, 50, 50);
-        g.fillPolygon(new int[]{338, 362, 350}, new int[]{164, 164, 184}, 3);
         g.setColor(textColor);
         g.setFont(font(18));
         drawCenter(g, speech, 350, 148);
 
-        // 5. 얼굴 (시끄러우면 부들부들 떨림)
+        // 5. 얼굴 (너무 시끄러우면 좌우로 떨림)
         int x = 350;
         if (mood == Mood.ANGRY) {
             x += (int) (Math.random() * 9) - 4;
@@ -87,8 +82,7 @@ public class NoiseView extends JPanel {
         g.setFont(font(22));
         drawCenter(g, mood.getName(), 350, 440);
 
-        // 6. 아래쪽 카드: 소음 게이지
-        drawCard(g, 20, 502, 500, 124);
+        // 6. 소음 게이지 (회색 막대 위에 색 막대, 40·70 기준선)
         g.setFont(font(15));
         g.setColor(textColor);
         g.drawString("소음", 44, 532);
@@ -97,30 +91,22 @@ public class NoiseView extends JPanel {
         g.fillRoundRect(96, 518, 360, 18, 18, 18);
         g.setColor(mood.getColor());
         g.fillRoundRect(96, 518, level * 360 / 100, 18, 18, 18);
-        g.setColor(new Color(150, 140, 130));   // 40, 70 기준선
-        g.fillRect(96 + 144, 514, 2, 26);
-        g.fillRect(96 + 252, 514, 2, 26);
+        g.setColor(Color.GRAY);
+        g.fillRect(96 + 144, 514, 2, 26);   // 40
+        g.fillRect(96 + 252, 514, 2, 26);   // 70
 
-        // 7. 기록 타일 4개
+        // 7. 기록 4칸
         drawTile(g, 36, "자습 시간", study.getTotalTime());
         drawTile(g, 154, "조용한 시간", study.getQuietTime());
         drawTile(g, 272, "시끄러움", study.getLoudCount() + "번");
         drawTile(g, 390, "민감도", meter.getSensitivity() + " / 20");
     }
 
-    // 흰 카드 + 아래에 살짝 그림자
-    private void drawCard(Graphics2D g, int x, int y, int w, int h) {
-        g.setColor(new Color(235, 225, 205));
-        g.fillRoundRect(x, y + 4, w, h, 28, 28);
-        g.setColor(Color.WHITE);
-        g.fillRoundRect(x, y, w, h, 28, 28);
-    }
-
-    // 작은 타일: 위에 이름, 아래에 값
+    // 작은 칸: 위에 이름, 아래에 값
     private void drawTile(Graphics2D g, int x, String label, String value) {
         g.setColor(new Color(248, 244, 236));
         g.fillRoundRect(x, 552, 110, 60, 16, 16);
-        g.setColor(new Color(150, 140, 130));
+        g.setColor(Color.GRAY);
         g.setFont(font(12));
         drawCenter(g, label, x + 55, 574);
         g.setColor(textColor);
