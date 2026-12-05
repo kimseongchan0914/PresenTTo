@@ -43,14 +43,20 @@ public class NoiseMeter {
         if (mic == null) return 0;
         int count = mic.read(buffer, 0, Math.min(mic.available(), buffer.length));
         if (count > 0) {
-            int sum = 0;
-            for (int i = 0; i < count; i++) {
-                sum += Math.abs(buffer[i]);
-            }
-            int now = Math.min(100, sum * sensitivity / count);   // 평균 × 민감도
+            int now = calcLevel(buffer, count, sensitivity);
             level = (level * 2 + now) / 3;   // 갑자기 튀지 않게 부드럽게
         }
         return level;
+    }
+
+    // 소리 숫자들 → 소음 크기(0~100). 마이크 없이도 테스트할 수 있게 따로 뺌
+    public static int calcLevel(byte[] data, int count, int sensitivity) {
+        if (count <= 0) return 0;   // 0으로 나누기 방지
+        int sum = 0;
+        for (int i = 0; i < count; i++) {
+            sum += Math.abs(data[i]);
+        }
+        return Math.min(100, sum * sensitivity / count);   // 평균 × 민감도
     }
 
     public int getSensitivity() { return sensitivity; }
