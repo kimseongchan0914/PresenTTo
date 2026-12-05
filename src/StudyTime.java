@@ -5,8 +5,9 @@ import java.time.format.DateTimeFormatter;
  * 자습 시간 기록: 전체 시간, 조용했던 시간, 시끄러웠던 횟수
  *
  * [캡슐화] 값은 private이고 update()로만 바뀝니다.
+ * [인터페이스] Recordable을 구현해서 RecordFile에 저장될 수 있습니다.
  */
-public class StudyTime {
+public class StudyTime implements Recordable {
 
     private int level = 0;          // 지금 소음 크기
     private Mood mood = Mood.CALM;  // 지금 상태
@@ -49,6 +50,7 @@ public class StudyTime {
     }
 
     // 기록 파일에 쓸 한 줄
+    @Override
     public String toRecord() {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         return now + "  자습 " + getTotalTime() + " / 조용 " + getQuietTime() + " / 시끄러움 " + loudCount + "번";

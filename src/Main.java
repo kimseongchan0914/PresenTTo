@@ -73,8 +73,11 @@ public class Main extends JFrame implements ActionListener {
         timer.stop();
         meter.stop();
         startButton.setText("시작");
-        RecordFile.save(study.toRecord());
-        JOptionPane.showMessageDialog(this, "자습 끝!\n" + study.toRecord());
+        String message = "자습 끝!\n" + study.toRecord();
+        if (!RecordFile.save(study)) {
+            message += "\n(기록 파일에 저장하지 못했어요)";
+        }
+        JOptionPane.showMessageDialog(this, message);
     }
 
     public static void main(String[] args) {
