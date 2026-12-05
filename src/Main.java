@@ -61,7 +61,7 @@ public class Main extends JFrame implements ActionListener {
         if (command.equals("멈춤")) stop();
         if (command.equals("더 예민하게")) meter.setSensitivity(meter.getSensitivity() + 1);
         if (command.equals("덜 예민하게")) meter.setSensitivity(meter.getSensitivity() - 1);
-        if (command.equals("기록 보기")) JOptionPane.showMessageDialog(this, RecordFile.loadAll());
+        if (command.equals("기록 보기")) showRecords();
         view.repaint();
     }
 
@@ -85,6 +85,13 @@ public class Main extends JFrame implements ActionListener {
             message += "\n(기록 파일에 저장하지 못했어요)";
         }
         JOptionPane.showMessageDialog(this, message);
+    }
+
+    // 기록이 많아져도 창이 커지지 않게 스크롤로 보여 주기
+    private void showRecords() {
+        JTextArea area = new JTextArea(RecordFile.loadAll(), 12, 40);
+        area.setEditable(false);
+        JOptionPane.showMessageDialog(this, new JScrollPane(area), "지난 기록", JOptionPane.PLAIN_MESSAGE);
     }
 
     public static void main(String[] args) {
