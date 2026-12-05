@@ -29,8 +29,8 @@ public class RecordFile {
             while (in.hasNextLine()) {
                 all += in.nextLine() + "\n";
             }
-            return all;
-        } catch (Exception e) {
+            return all.isEmpty() ? "아직 기록이 없어요." : all;
+        } catch (FileNotFoundException e) {   // 한 번도 저장 안 해서 파일이 없을 때
             return "아직 기록이 없어요.";
         }
     }
