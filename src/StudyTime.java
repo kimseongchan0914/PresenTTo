@@ -13,16 +13,19 @@ public class StudyTime implements Recordable {
     private Mood mood = Mood.CALM;  // 지금 상태
     private int ticks = 0;          // 전체 시간 (0.1초 단위)
     private int quietTicks = 0;     // 조용했던 시간 (0.1초 단위)
-    private int loudCount = 0;      // 빨간불이 켜진 횟수
+    private int loudCount = 0;      // 시끄러웠던 횟수
+    private int lastLoudTick = -100; // 마지막으로 빨간불이었던 때
 
     // 0.1초마다 불림
     public void update(int level) {
-        Mood newMood = Mood.of(level);
-        if (newMood == Mood.ANGRY && mood != Mood.ANGRY) {
-            loudCount++;   // 빨간불로 막 바뀐 순간만 셈
-        }
         this.level = level;
-        this.mood = newMood;
+        this.mood = Mood.of(level);
+        if (mood == Mood.ANGRY) {
+            if (ticks - lastLoudTick > 30) {
+                loudCount++;   // 3초 넘게 빨간불이 아니다가 다시 켜질 때만 1번으로 셈
+            }
+            lastLoudTick = ticks;
+        }
         ticks++;
         if (mood == Mood.CALM) {
             quietTicks++;
@@ -35,6 +38,7 @@ public class StudyTime implements Recordable {
         ticks = 0;
         quietTicks = 0;
         loudCount = 0;
+        lastLoudTick = -100;
     }
 
     public int getLevel() { return level; }
