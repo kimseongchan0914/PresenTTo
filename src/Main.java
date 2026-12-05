@@ -117,7 +117,11 @@ class RoundButton extends JButton {
 
     @Override
     protected void paintComponent(Graphics g) {
-        g.setColor(getModel().isRollover() ? color.darker() : color);
+        if (getModel().isRollover()) {   // 마우스를 올리면 진하게
+            g.setColor(color.darker());
+        } else {
+            g.setColor(color);
+        }
         g.fillRoundRect(0, 0, getWidth(), getHeight(), 24, 24);
         super.paintComponent(g);   // 글자는 원래 버튼이 그려 줌
     }
