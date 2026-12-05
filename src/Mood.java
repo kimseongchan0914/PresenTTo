@@ -1,10 +1,11 @@
 import java.awt.*;
 
 /**
- * 소음 상태(기분)의 부모 클래스와 자식 클래스 3개: 조용함 / 주의 / 시끄러움
+ * 소음 상태의 부모 클래스와 자식 클래스 3개: 조용함 / 조금 시끄러움 / 너무 시끄러움
  * (자식 클래스는 짧아서 이 파일에 같이 둠)
  *
- * [추상 클래스] 자식 클래스가 이름, 대사, 색, 얼굴을 꼭 만들어야 합니다.
+ * [추상 클래스] 이름, 대사, 색은 부모가 갖고, 눈·입(drawFace)은 자식이 꼭 그려야 합니다.
+ * [캡슐화] 값은 private이고 getter로만 읽습니다.
  * [다형성] mood.draw()만 부르면 상태에 맞는 얼굴이 그려집니다.
  */
 public abstract class Mood {
@@ -21,18 +22,32 @@ public abstract class Mood {
         return CALM;
     }
 
-    public abstract String getName();     // 예: "조용해요"
-    public abstract String getSpeech();   // 말풍선 대사
-    public abstract Color getColor();     // 얼굴과 신호등 색
-    public abstract int getLight();       // 켜질 신호등 (0 빨강, 1 노랑, 2 초록)
-    protected abstract void drawFace(Graphics2D g, int x, int y);   // 눈, 입
+    private String name;     // 예: "조용해요"
+    private String speech;   // 말풍선 대사
+    private Color color;     // 얼굴과 신호등 색
+    private int light;       // 켜질 신호등 (0 빨강, 1 노랑, 2 초록)
 
-    // 동그란 얼굴을 그리고, 눈과 입은 자식이 그림
+    public Mood(String name, String speech, Color color, int light) {
+        this.name = name;
+        this.speech = speech;
+        this.color = color;
+        this.light = light;
+    }
+
+    public String getName() { return name; }
+    public String getSpeech() { return speech; }
+    public Color getColor() { return color; }
+    public int getLight() { return light; }
+
+    // 눈과 입: 자식마다 다르게 그림
+    protected abstract void drawFace(Graphics2D g, int x, int y);
+
+    // 동그란 얼굴은 같이 그리고, 눈과 입은 자식에게 맡김
     public void draw(Graphics2D g, int x, int y) {
-        g.setColor(getColor());
+        g.setColor(color);
         g.fillOval(x - 90, y - 90, 180, 180);
         g.setColor(new Color(60, 50, 40));
-        g.setStroke(new BasicStroke(6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setStroke(new BasicStroke(6));
         drawFace(g, x, y);
     }
 }
@@ -40,17 +55,9 @@ public abstract class Mood {
 /** 조용할 때: 초록불, 웃는 얼굴 */
 class Calm extends Mood {
 
-    @Override
-    public String getName() { return "조용해요"; }
-
-    @Override
-    public String getSpeech() { return "좋아요, 집중 최고!"; }
-
-    @Override
-    public Color getColor() { return new Color(102, 187, 106); }
-
-    @Override
-    public int getLight() { return 2; }
+    public Calm() {
+        super("조용해요", "좋아요, 집중 최고!", new Color(102, 187, 106), 2);
+    }
 
     @Override
     protected void drawFace(Graphics2D g, int x, int y) {
@@ -60,24 +67,16 @@ class Calm extends Mood {
     }
 }
 
-/** 조금 시끄러울 때: 노란불, 눈치 보는 얼굴 + 땀방울 */
+/** 조금 시끄러울 때: 노란불, 일자 입 + 땀방울 */
 class Warning extends Mood {
 
-    @Override
-    public String getName() { return "조금 시끄러워요"; }
-
-    @Override
-    public String getSpeech() { return "조금만 작게 말해요~"; }
-
-    @Override
-    public Color getColor() { return new Color(255, 193, 7); }
-
-    @Override
-    public int getLight() { return 1; }
+    public Warning() {
+        super("조금 시끄러워요", "조금만 작게 말해요~", new Color(255, 193, 7), 1);
+    }
 
     @Override
     protected void drawFace(Graphics2D g, int x, int y) {
-        g.fillOval(x - 36, y - 24, 16, 16);   // 옆을 보는 눈
+        g.fillOval(x - 36, y - 24, 16, 16);   // 눈
         g.fillOval(x + 24, y - 24, 16, 16);
         g.drawLine(x - 30, y + 35, x + 30, y + 35);   // 일자 입
         g.setColor(new Color(100, 181, 246));
@@ -88,17 +87,9 @@ class Warning extends Mood {
 /** 너무 시끄러울 때: 빨간불, 화난 얼굴 */
 class Angry extends Mood {
 
-    @Override
-    public String getName() { return "너무 시끄러워요!"; }
-
-    @Override
-    public String getSpeech() { return "쉿!! 조용히 해 주세요!"; }
-
-    @Override
-    public Color getColor() { return new Color(239, 83, 80); }
-
-    @Override
-    public int getLight() { return 0; }
+    public Angry() {
+        super("너무 시끄러워요!", "쉿!! 조용히 해 주세요!", new Color(239, 83, 80), 0);
+    }
 
     @Override
     protected void drawFace(Graphics2D g, int x, int y) {
