@@ -23,7 +23,8 @@ public class NoiseMeter {
             mic.open(format);
             mic.start();
             return true;
-        } catch (Exception e) {
+        } catch (Exception e) {   // 마이크가 없거나, 권한이 없거나, 이미 다른 곳에서 쓰는 중
+            stop();   // 반쯤 열린 마이크를 닫고 null로 (안 그러면 isRunning()이 true로 남음)
             return false;
         }
     }
