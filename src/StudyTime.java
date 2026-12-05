@@ -49,7 +49,7 @@ public class StudyTime implements Recordable {
     public boolean isEmpty() { return ticks < 10; }   // 1초도 안 됨
 
     // 0.1초 단위 숫자를 "3분 20초"로
-    private String toText(int ticks) {
+    public static String toText(int ticks) {
         int seconds = ticks / 10;
         return seconds / 60 + "분 " + seconds % 60 + "초";
     }
