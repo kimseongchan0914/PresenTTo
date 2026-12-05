@@ -21,6 +21,12 @@ public class Main extends JFrame implements ActionListener {
         setTitle("교실 소음 신호등");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
+        addWindowListener(new WindowAdapter() {   // 측정 중에 창을 닫아도 기록은 남기기
+            @Override
+            public void windowClosing(WindowEvent e) {
+                if (timer.isRunning()) stop();
+            }
+        });
 
         buttons.setBackground(new Color(255, 248, 231));
         startButton = addButton("시작", new Color(102, 187, 106));
