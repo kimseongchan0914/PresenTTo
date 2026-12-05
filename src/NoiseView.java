@@ -27,6 +27,11 @@ public class NoiseView extends JPanel {
         Graphics2D g = (Graphics2D) g0;
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         Mood mood = study.getMood();
+        int level = study.getLevel();
+        if (!meter.isRunning()) {   // 멈춰 있을 때는 마지막 화난 얼굴 대신 기본 얼굴, 게이지 0
+            mood = Mood.CALM;
+            level = 0;
+        }
 
         // 1. 제목 띠: 지금 상태 색으로 바뀜
         g.setPaint(new GradientPaint(0, 0, mood.getColor().darker(), 540, 0, mood.getColor()));
@@ -87,11 +92,11 @@ public class NoiseView extends JPanel {
         g.setFont(font(15));
         g.setColor(textColor);
         g.drawString("소음", 44, 532);
-        g.drawString("" + study.getLevel(), 470, 532);
+        g.drawString("" + level, 470, 532);
         g.setColor(new Color(238, 238, 238));
         g.fillRoundRect(96, 518, 360, 18, 18, 18);
         g.setColor(mood.getColor());
-        g.fillRoundRect(96, 518, study.getLevel() * 360 / 100, 18, 18, 18);
+        g.fillRoundRect(96, 518, level * 360 / 100, 18, 18, 18);
         g.setColor(new Color(150, 140, 130));   // 40, 70 기준선
         g.fillRect(96 + 144, 514, 2, 26);
         g.fillRect(96 + 252, 514, 2, 26);
