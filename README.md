@@ -3,7 +3,7 @@
 노트북 마이크로 교실 소리 크기를 재서 신호등과 얼굴 표정으로 보여 주는 Java Swing 프로그램입니다.
 순수 자바(Swing + Java Sound)만 쓰고, 그림은 모두 Graphics2D로 직접 그립니다.
 
-> 발표 자료: https://claude.ai/artifact/H21X3uKkhG1jbYTbwE8LTJ (PDF 백업: [docs/발표자료.pdf](docs/발표자료.pdf))
+> 발표 자료: https://claude.ai/artifact/H21X3uKkhG1jbYTbwE8LTJ (백업: [PPT](docs/발표자료.pptx) · [PDF](docs/발표자료.pdf))
 >
 > 이 문서는 발표 평가 기준표 순서(기획 및 설계 → 보고서 → 구현 → 테스트 → 질의응답)를 따라 정리했습니다.
 
