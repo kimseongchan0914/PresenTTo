@@ -107,6 +107,10 @@ java -cp out NoiseTest   # 테스트
 > 맥에서 처음 실행하면 마이크 권한을 물어봅니다. 허용해 주세요.
 > (안 물어보면: 시스템 설정 → 개인정보 보호 및 보안 → 마이크 → IntelliJ / 터미널 켜기)
 
+| 대기 중 | 조용함 (15) | 조금 시끄러움 (55) | 너무 시끄러움 (85) |
+|---|---|---|---|
+| <img src="docs/stopped.png" width="200"> | <img src="docs/calm.png" width="200"> | <img src="docs/warning.png" width="200"> | <img src="docs/angry.png" width="200"> |
+
 | 입력 | 출력 |
 |---|---|
 | [시작] 클릭 | 신호등이 켜지고 제목 띠에 "● 측정 중" 표시 |
