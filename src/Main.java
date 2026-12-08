@@ -51,7 +51,9 @@ public class Main extends JFrame implements ActionListener {   // [상속] [인�
     @Override
     public void actionPerformed(ActionEvent e) {   // [이벤트 처리] 버튼, 타이머 모두 여기로
         if (e.getSource() == timer) {   // 0.1초마다: 소리 재서 기록
+            int before = study.getLoudCount();
             study.update(meter.getLevel());
+            if (study.getLoudCount() > before) shout();   // 빨간불이 새로 켜지면 소리 지르기
             view.repaint();
             return;
         }
@@ -85,6 +87,14 @@ public class Main extends JFrame implements ActionListener {   // [상속] [인�
             message += "\n(기록 파일에 저장하지 못했어요)";
         }
         JOptionPane.showMessageDialog(this, message);
+    }
+
+    // "조용히 해!"라고 말하기 (macOS의 say 명령을 [외부 프로그램 실행])
+    private void shout() {
+        try {
+            new ProcessBuilder("say", "-v", "Yuna", "조용히 해!").start();
+        } catch (Exception e) {   // [예외 처리] say가 없는 컴퓨터(윈도우 등)면 그냥 넘어감
+        }
     }
 
     // 기록이 많아져도 창이 커지지 않게 스크롤로 보여 주기
