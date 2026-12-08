@@ -8,12 +8,12 @@ import java.awt.event.*;
  * [상속] JFrame을 상속해서 창이 됩니다.
  * [인터페이스] ActionListener를 구현해서 버튼 클릭과 타이머를 처리합니다.
  */
-public class Main extends JFrame implements ActionListener {
+public class Main extends JFrame implements ActionListener {   // [상속] [인터페이스 구현]
 
     private NoiseMeter meter = new NoiseMeter();
     private StudyTime study = new StudyTime();
     private NoiseView view = new NoiseView(study, meter);
-    private Timer timer = new Timer(100, this);   // 0.1초마다 actionPerformed() 실행
+    private Timer timer = new Timer(100, this);   // [타이머] 0.1초마다 actionPerformed() 실행
     private JPanel buttons = new JPanel();
     private RoundButton startButton;
 
@@ -21,7 +21,7 @@ public class Main extends JFrame implements ActionListener {
         setTitle("교실 소음 신호등");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
-        addWindowListener(new WindowAdapter() {   // 측정 중에 창을 닫아도 기록은 남기기
+        addWindowListener(new WindowAdapter() {   // [익명 클래스] 측정 중에 창을 닫아도 기록은 남기기
             @Override
             public void windowClosing(WindowEvent e) {
                 if (timer.isRunning()) stop();
@@ -49,7 +49,7 @@ public class Main extends JFrame implements ActionListener {
     }
 
     @Override
-    public void actionPerformed(ActionEvent e) {
+    public void actionPerformed(ActionEvent e) {   // [이벤트 처리] 버튼, 타이머 모두 여기로
         if (e.getSource() == timer) {   // 0.1초마다: 소리 재서 기록
             study.update(meter.getLevel());
             view.repaint();
@@ -66,7 +66,7 @@ public class Main extends JFrame implements ActionListener {
     }
 
     private void start() {
-        if (!meter.start()) {
+        if (!meter.start()) {   // 마이크 실패 → 안내창
             JOptionPane.showMessageDialog(this, "마이크를 켤 수 없어요.\n시스템 설정 → 개인정보 보호 → 마이크에서 허용해 주세요.");
             return;
         }
@@ -94,18 +94,18 @@ public class Main extends JFrame implements ActionListener {
         JOptionPane.showMessageDialog(this, new JScrollPane(area), "지난 기록", JOptionPane.PLAIN_MESSAGE);
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) {   // [시작점]
         new Main();
     }
 }
 
 /** 모서리가 둥근 버튼 (마우스를 올리면 색이 진해짐) */
-class RoundButton extends JButton {
+class RoundButton extends JButton {   // [상속]
 
     private Color color;
 
     public RoundButton(String text, Color color) {
-        super(text);
+        super(text);   // [super] 부모 생성자
         this.color = color;
         setFont(new Font("Apple SD Gothic Neo", Font.BOLD, 16));
         setForeground(Color.WHITE);
@@ -116,7 +116,7 @@ class RoundButton extends JButton {
     }
 
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(Graphics g) {   // [오버라이딩]
         if (getModel().isRollover()) {   // 마우스를 올리면 진하게
             g.setColor(color.darker());
         } else {

@@ -9,7 +9,7 @@ public class NoiseTest {
     private static int fail = 0;
 
     public static void main(String[] args) {
-        // 1. 소음 크기 → 신호등 상태 (경계값 39/40, 69/70)
+        // 1. [경계값 테스트] 소음 크기 → 신호등 상태 (경계값 39/40, 69/70)
         check("0 → 초록", Mood.of(0), Mood.CALM);
         check("39 → 초록", Mood.of(39), Mood.CALM);
         check("40 → 노랑", Mood.of(40), Mood.WARNING);
@@ -73,8 +73,8 @@ public class NoiseTest {
         }
     }
 
-    private static void check(String name, Object actual, Object expected) {
-        if (actual.equals(expected)) {
+    private static void check(String name, Object actual, Object expected) {   // [Object] 어떤 값이든 비교
+        if (actual.equals(expected)) {   // [equals] 값이 같은지
             pass++;
             System.out.println("[통과] " + name);
         } else {

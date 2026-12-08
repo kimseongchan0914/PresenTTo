@@ -10,7 +10,7 @@ import javax.sound.sampled.*;
  */
 public class NoiseMeter {
 
-    private TargetDataLine mic;
+    private TargetDataLine mic;   // [캡슐화] 밖에서 직접 못 만짐
     private byte[] buffer = new byte[16000];
     private int level = 0;         // 소리 크기 (0~100)
     private int sensitivity = 5;   // 민감도 (1~20): 클수록 작은 소리에도 반응
@@ -23,7 +23,7 @@ public class NoiseMeter {
             mic.open(format);
             mic.start();
             return true;
-        } catch (Exception e) {   // 마이크가 없거나, 권한이 없거나, 이미 다른 곳에서 쓰는 중
+        } catch (Exception e) {   // [예외 처리] 마이크가 없거나, 권한이 없거나, 이미 다른 곳에서 쓰는 중
             stop();   // 반쯤 열린 마이크를 닫고 null로 (안 그러면 isRunning()이 true로 남음)
             return false;
         }
@@ -51,8 +51,8 @@ public class NoiseMeter {
     }
 
     // 소리 숫자들 → 소음 크기(0~100). 마이크 없이도 테스트할 수 있게 따로 뺌
-    public static int calcLevel(byte[] data, int count, int sensitivity) {
-        if (count <= 0) return 0;   // 0으로 나누기 방지
+    public static int calcLevel(byte[] data, int count, int sensitivity) {   // [static] 객체 없이 호출
+        if (count <= 0) return 0;   // [방어 코드] 0으로 나누기 방지
         int sum = 0;
         for (int i = 0; i < count; i++) {
             sum += Math.abs(data[i]);
@@ -63,6 +63,6 @@ public class NoiseMeter {
     public int getSensitivity() { return sensitivity; }
 
     public void setSensitivity(int sensitivity) {
-        this.sensitivity = Math.max(1, Math.min(20, sensitivity));
+        this.sensitivity = Math.max(1, Math.min(20, sensitivity));   // [캡슐화] 1~20 제한
     }
 }

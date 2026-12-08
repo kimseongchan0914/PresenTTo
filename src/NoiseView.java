@@ -7,13 +7,13 @@ import java.awt.*;
  * [상속] JPanel을 상속하고 paintComponent()를 오버라이딩해서 직접 그립니다.
  * [다형성] mood.draw()를 부르면 상태에 맞는 얼굴이 그려집니다.
  */
-public class NoiseView extends JPanel {
+public class NoiseView extends JPanel {   // [상속]
 
     private StudyTime study;
     private NoiseMeter meter;
     private Color textColor = new Color(90, 80, 70);
 
-    public NoiseView(StudyTime study, NoiseMeter meter) {
+    public NoiseView(StudyTime study, NoiseMeter meter) {   // [생성자] 필요한 객체를 받아 둠
         this.study = study;
         this.meter = meter;
         setBackground(new Color(255, 248, 231));
@@ -21,9 +21,9 @@ public class NoiseView extends JPanel {
     }
 
     @Override
-    protected void paintComponent(Graphics g0) {
+    protected void paintComponent(Graphics g0) {   // [오버라이딩] repaint() 하면 Swing이 호출
         super.paintComponent(g0);
-        Graphics2D g = (Graphics2D) g0;
+        Graphics2D g = (Graphics2D) g0;   // [형변환]
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         Mood mood = study.getMood();
@@ -75,9 +75,9 @@ public class NoiseView extends JPanel {
         // 5. 얼굴 (너무 시끄러우면 좌우로 떨림)
         int x = 350;
         if (mood == Mood.ANGRY) {
-            x += (int) (Math.random() * 9) - 4;
+            x += (int) (Math.random() * 9) - 4;   // [난수] -4~4 떨림
         }
-        mood.draw(g, x, 300);
+        mood.draw(g, x, 300);   // [다형성] 상태에 맞는 얼굴
         g.setColor(mood.getColor().darker());
         g.setFont(font(22));
         drawCenter(g, mood.getName(), 350, 440);
