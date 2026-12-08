@@ -92,7 +92,7 @@ public class Main extends JFrame implements ActionListener {   // [상속] [인�
     // "조용히 해!"라고 말하기 (macOS의 say 명령을 [외부 프로그램 실행])
     private void shout() {
         try {
-            new ProcessBuilder("say", "-v", "Yuna", "조용히 해!").start();
+            new ProcessBuilder("say", "-v", "Grandpa", "-r", "120", "조용히 해!").start();   // 낮은 목소리, 천천히(-r 120)
         } catch (Exception e) {   // [예외 처리] say가 없는 컴퓨터(윈도우 등)면 그냥 넘어감
         }
     }
