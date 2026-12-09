@@ -60,7 +60,6 @@ public class NoiseTest {
 
         study.reset();
         check("reset 후 0번", study.getLoudCount(), 0);
-        check("reset 후 기록 없음", study.isEmpty(), true);
 
         System.out.println();
         System.out.println("통과 " + pass + "개 / 실패 " + fail + "개");
